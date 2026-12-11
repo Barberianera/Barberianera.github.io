@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/config.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <link rel="stylesheet" href="css/style.css?v=calendar-20261211">
+  <script src="js/config.js?v=calendar-20261211" defer></script>
+  <script src="js/main.js?v=calendar-20261211" defer></script>
 </head>
 <body>
   <nav class="nav" id="nav">
@@ -98,6 +98,7 @@
                 <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
               </div>
               <div class="calendar-days" id="calendarDays"></div>
+              <p class="calendar-selected-date" id="calendarSelectedDate" aria-live="polite">Aucune date sélectionnée</p>
               <input id="bookingDate" name="date" type="hidden" required>
               <p class="calendar-legend"><span class="legend-dot available"></span> Disponible <span class="legend-dot unavailable"></span> Fermé / passé</p>
             </div>
