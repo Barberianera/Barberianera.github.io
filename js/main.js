@@ -9,6 +9,19 @@
     timeZone: cfg.timeZone, year: "numeric", month: "2-digit", day: "2-digit"
   }).format(new Date());
 
+  let supabaseClientPromise = null;
+  async function getSignedInAccessToken() {
+    if (!window.BARBERIA_SUPABASE?.url || !window.BARBERIA_SUPABASE?.anonKey) return "";
+    if (!supabaseClientPromise) {
+      supabaseClientPromise = import("https://esm.sh/@supabase/supabase-js@2")
+        .then(({ createClient }) => createClient(window.BARBERIA_SUPABASE.url, window.BARBERIA_SUPABASE.anonKey));
+    }
+    const client = await supabaseClientPromise;
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    return data.session?.access_token || "";
+  }
+
   function jsonp(params) {
     return new Promise((resolve, reject) => {
       const callbackName = "barberiaJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
@@ -275,6 +288,7 @@
         const bookingId = (window.crypto && crypto.randomUUID)
           ? crypto.randomUUID()
           : "bn-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
+        const accessToken = await getSignedInAccessToken();
         const payload = {
           action: "book",
           bookingId,
@@ -283,7 +297,8 @@
           service: service.name,
           customerName: String(formData.get("name") || "").trim(),
           phone: String(formData.get("phone") || "").trim(),
-          email: String(formData.get("email") || "").trim()
+          email: String(formData.get("email") || "").trim(),
+          accessToken
         };
 
         submit.textContent = "Envoi de la réservation…";
