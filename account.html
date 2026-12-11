@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Espace client Barberia Nera — profil, rendez-vous et récompenses."><meta name="theme-color" content="#090909">
+<title>Mon compte — Barberia Nera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=accounts-20261211"><link rel="stylesheet" href="css/account.css?v=accounts-20261211">
+<script src="js/supabase-config.js?v=accounts-20261211"></script><script type="module" src="js/account.js?v=accounts-20261211"></script>
+</head>
+<body class="account-page">
+<nav class="nav"><div class="nav__inner"><a class="brand" href="index.html#top">✂ <span>BARBERIA <em>NERA</em></span></a><div class="account-nav"><a href="index.html#booking">Réserver</a><a href="index.html">Accueil</a></div></div></nav>
+<main class="account-main">
+<header class="account-heading"><p class="eyebrow">Espace privé</p><h1>Votre espace <em>personnel.</em></h1><p>Gérez vos rendez-vous, vos informations et vos avantages Barberia Nera.</p></header>
+<section id="authPanel" class="account-panel auth-panel">
+<div class="auth-tabs" role="tablist" aria-label="Connexion ou inscription"><button type="button" class="auth-tab active" data-auth-tab="login">Connexion</button><button type="button" class="auth-tab" data-auth-tab="signup">Créer un compte</button></div>
+<form id="loginForm" class="account-form"><h2>Heureux de vous revoir</h2><label>Email<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required minlength="8"></label><button class="btn btn--gold btn--full" type="submit">Se connecter</button><button type="button" id="forgotPassword" class="account-text-button">Mot de passe oublié ?</button></form>
+<form id="signupForm" class="account-form" hidden><h2>Créer votre compte</h2><label>Nom complet<input name="full_name" type="text" autocomplete="name" required maxlength="100"></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label><label>Email<input name="email" type="email" autocomplete="email" required maxlength="160"></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" required minlength="8"></label><p class="account-muted">Un lien de vérification sera envoyé à votre adresse email.</p><button class="btn btn--gold btn--full" type="submit">Créer mon compte</button></form>
+<div class="auth-divider"><span>ou</span></div><button type="button" id="googleSignIn" class="btn btn--outline btn--full google-button"><span aria-hidden="true">G</span> Continuer avec Google</button><p id="authMessage" class="account-message" role="status" aria-live="polite"></p>
+</section>
+<section id="dashboard" class="dashboard" hidden>
+<div class="dashboard-top"><div><p class="eyebrow">Bienvenue</p><h2 id="welcomeName">Votre compte</h2><p id="accountEmail" class="account-muted"></p></div><button id="signOut" type="button" class="btn btn--outline">Déconnexion</button></div>
+<div class="dashboard-grid">
+<section class="account-panel profile-panel"><div class="panel-heading"><div><p class="eyebrow">Vos informations</p><h3>Mon profil</h3></div></div>
+<form id="profileForm" class="account-form"><label>Nom complet<input name="full_name" type="text" required maxlength="100"></label><label>Téléphone<input name="phone" type="tel" maxlength="40"></label><label>Email<input id="profileEmail" type="email" disabled></label><button class="btn btn--gold" type="submit">Enregistrer le profil</button></form>
+<form id="passwordForm" class="account-form password-form"><h4>Changer le mot de passe</h4><label>Nouveau mot de passe<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn btn--outline" type="submit">Mettre à jour</button></form><p id="profileMessage" class="account-message" role="status"></p>
+</section>
+<section class="account-panel loyalty-panel"><p class="eyebrow">Programme fidélité</p><h3>Mes récompenses</h3><div class="points-total"><strong id="pointsTotal">0</strong><span>points</span></div><p class="account-muted">Les points sont ajoutés par l'équipe après un rendez-vous effectué.</p><div id="rewardsList" class="rewards-list"><p class="account-muted">Chargement des récompenses…</p></div></section>
+</div>
+<section class="account-panel appointments-panel"><div class="panel-heading"><div><p class="eyebrow">Votre calendrier</p><h3>Mes rendez-vous</h3></div><a class="btn btn--gold" href="index.html#booking">Nouveau rendez-vous</a></div>
+<div class="appointment-columns"><div><h4>À venir</h4><div id="upcomingAppointments" class="appointment-list"><p class="account-muted">Chargement…</p></div></div><div><h4>Historique</h4><div id="pastAppointments" class="appointment-list"><p class="account-muted">Chargement…</p></div></div></div>
+<p id="appointmentMessage" class="account-message" role="status"></p><p class="account-muted small">Les réservations existantes seront visibles ici après leur synchronisation sécurisée avec le compte client.</p>
+</section></section></main>
+<footer class="footer account-footer"><div class="footer__bottom">© <span id="year"></span> Barberia Nera · <a href="mailto:barberianera@gmail.com">Contact</a></div></footer>
+</body></html>
