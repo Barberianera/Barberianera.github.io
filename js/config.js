@@ -4,7 +4,6 @@ window.BARBERIA_CONFIG = {
   locale: "fr-TN",
   timeZone: "Africa/Tunis",
   apiUrl: "https://script.google.com/macros/s/AKfycbz-gMofBLgKXpS7hYX_1k2y_c713f5Rcn27KpOKC5aBiBmX5P7HorGT6-lt4HNvojSL/exec",
-  homeServiceFee: 15,
   openingHours: { start: "09:00", end: "19:00", closedWeekdays: [0] },
   slotIntervalMinutes: 15,
   services: [
