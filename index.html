@@ -51,11 +51,6 @@
           <p>Tarifs affichés en dinars tunisiens (TND). Les montants sont provisoires et modifiables dans <code>js/config.js</code>.</p>
         </div>
         <div class="services__grid" id="servicesGrid"></div>
-        <div class="home-service">
-          <span class="home-service__icon">⌂</span>
-          <div><h3>Service à domicile</h3><p>Disponible sur demande, selon votre zone. Le supplément est indiqué avant confirmation.</p></div>
-          <label class="checkline"><input type="checkbox" id="homeService"> À domicile</label>
-        </div>
       </div>
     </section>
 
@@ -105,13 +100,6 @@
             <label>Téléphone
               <input name="phone" type="tel" autocomplete="tel" maxlength="40" required>
             </label>
-            <label class="checkline"><input type="checkbox" id="bookingHome" name="home_service"> Rendez-vous à domicile</label>
-            <label>Adresse (si rendez-vous à domicile)
-              <input name="address" type="text" maxlength="250" placeholder="Adresse et quartier">
-            </label>
-            <label>Notes (facultatif)
-              <textarea name="notes" rows="3" maxlength="1000" placeholder="Une précision pour votre rendez-vous ?"></textarea>
-            </label>
             <div class="booking__total"><span>Estimation</span><strong id="estimatedTotal">— TND</strong></div>
             <button class="btn btn--gold btn--full" id="submitBooking" type="submit">Envoyer la demande</button>
             <p class="form-note">Votre rendez-vous n’est confirmé qu’après acceptation. Ne saisissez aucune information bancaire ici.</p>
@@ -123,7 +111,7 @@
             <div class="aside-rule"></div>
             <p><strong>Fuseau horaire</strong><br>Africa/Tunis (UTC+1 selon les règles locales)</p>
             <p><strong>Horaires indicatifs</strong><br>Lundi–Samedi · 09:00–19:00<br>Dimanche · Fermé</p>
-            <p class="small">Les disponibilités réelles nécessitent la configuration du backend Supabase incluse dans le dossier.</p>
+            <p class="small">Les disponibilités sont synchronisées avec le calendrier de réservation Google Sheets.</p>
           </aside>
         </div>
       </div>
