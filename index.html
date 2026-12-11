@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Barberia Nera — Coupe, barbe et soins. Réservez votre rendez-vous en Tunisie.">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Barberia Nera — Barbier Premium</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <nav class="nav" id="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="Barberia Nera, accueil">✂ <span>BARBERIA <em>NERA</em></span></a>
+      <button class="nav__burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <ul class="nav__links" id="navLinks">
+        <li><a href="#services">Prestations</a></li>
+        <li><a href="#gallery">Galerie</a></li>
+        <li><a href="#booking">Réservation</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <a class="nav__cta" href="#booking">Réserver</a>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="hero__shade"></div>
+      <div class="hero__content">
+        <p class="eyebrow">Barbier premium · Tunisie</p>
+        <h1>L’art de la coupe,<br><em>perfectionné.</em></h1>
+        <p class="hero__sub">Précision, élégance et soin du détail. Réservez votre prochain rendez-vous chez Barberia Nera.</p>
+        <div class="hero__actions">
+          <a class="btn btn--gold" href="#booking">Réserver un créneau</a>
+          <a class="btn btn--outline" href="#services">Découvrir les prestations</a>
+        </div>
+      </div>
+      <a class="hero__scroll" href="#services" aria-label="Défiler vers les prestations">↓</a>
+    </header>
+
+    <section class="section services" id="services">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Nos prestations</p>
+          <h2>Services & tarifs</h2>
+          <p>Tarifs affichés en dinars tunisiens (TND). Les montants sont provisoires et modifiables dans <code>js/config.js</code>.</p>
+        </div>
+        <div class="services__grid" id="servicesGrid"></div>
+        <div class="home-service">
+          <span class="home-service__icon">⌂</span>
+          <div><h3>Service à domicile</h3><p>Disponible sur demande, selon votre zone. Le supplément est indiqué avant confirmation.</p></div>
+          <label class="checkline"><input type="checkbox" id="homeService"> À domicile</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section gallery" id="gallery">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Notre savoir-faire</p>
+          <h2>Galerie</h2>
+          <p>Photos numérotées ajoutées depuis votre dépôt GitHub. Les photos 7 et 8 restent à ajouter.</p>
+        </div>
+        <div class="gallery__grid">
+          <figure><img src="2.jpg" alt="Réalisation Barberia Nera — photo 2" loading="lazy"><figcaption>Réalisation Nera · 02</figcaption></figure>
+          <figure><img src="3.jpg" alt="Réalisation Barberia Nera — photo 3" loading="lazy"><figcaption>Réalisation Nera · 03</figcaption></figure>
+          <figure><img src="4.jpg" alt="Réalisation Barberia Nera — photo 4" loading="lazy"><figcaption>Réalisation Nera · 04</figcaption></figure>
+          <figure><img src="5.jpg" alt="Réalisation Barberia Nera — photo 5" loading="lazy"><figcaption>Réalisation Nera · 05</figcaption></figure>
+          <figure><img src="6.jpg" alt="Réalisation Barberia Nera — photo 6" loading="lazy"><figcaption>Réalisation Nera · 06</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section booking" id="booking">
+      <div class="container">
+        <div class="section-heading">
+          <p class="eyebrow">Disponibilités</p>
+          <h2>Réserver un créneau</h2>
+          <p>Les dates et heures sont calculées selon le fuseau horaire tunisien (Africa/Tunis).</p>
+        </div>
+        <div class="booking__layout">
+          <form id="bookingForm" class="booking__form">
+            <label>Prestation
+              <select id="service" name="service" required><option value="">Choisissez une prestation</option></select>
+            </label>
+            <label>Date
+              <input id="bookingDate" name="date" type="date" required>
+            </label>
+            <label>Heure disponible
+              <select id="bookingTime" name="time" required disabled><option value="">Choisissez d’abord une date</option></select>
+            </label>
+            <label>Nom complet
+              <input name="name" type="text" autocomplete="name" maxlength="100" required>
+            </label>
+            <label>Email
+              <input name="email" type="email" autocomplete="email" maxlength="160" required>
+            </label>
+            <label>Téléphone
+              <input name="phone" type="tel" autocomplete="tel" maxlength="40" required>
+            </label>
+            <label class="checkline"><input type="checkbox" id="bookingHome" name="home_service"> Rendez-vous à domicile</label>
+            <label>Adresse (si rendez-vous à domicile)
+              <input name="address" type="text" maxlength="250" placeholder="Adresse et quartier">
+            </label>
+            <label>Notes (facultatif)
+              <textarea name="notes" rows="3" maxlength="1000" placeholder="Une précision pour votre rendez-vous ?"></textarea>
+            </label>
+            <div class="booking__total"><span>Estimation</span><strong id="estimatedTotal">— TND</strong></div>
+            <button class="btn btn--gold btn--full" id="submitBooking" type="submit">Envoyer la demande</button>
+            <p class="form-note">Votre rendez-vous n’est confirmé qu’après acceptation. Ne saisissez aucune information bancaire ici.</p>
+            <p id="bookingMessage" class="form-message" role="status" aria-live="polite"></p>
+          </form>
+          <aside class="booking__aside">
+            <h3>Votre réservation</h3>
+            <p>Choisissez une prestation, une date et un créneau. Les heures affichées sont celles de la Tunisie.</p>
+            <div class="aside-rule"></div>
+            <p><strong>Fuseau horaire</strong><br>Africa/Tunis (UTC+1 selon les règles locales)</p>
+            <p><strong>Horaires indicatifs</strong><br>Lundi–Samedi · 09:00–19:00<br>Dimanche · Fermé</p>
+            <p class="small">Les disponibilités réelles nécessitent la configuration du backend Supabase incluse dans le dossier.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="contact">
+    <div class="container footer__grid">
+      <div>
+        <a class="brand" href="#top">✂ <span>BARBERIA <em>NERA</em></span></a>
+        <p class="footer__tagline">Précision. Élégance. Tradition.</p>
+        <p class="footer__email"><a href="mailto:barberianera@gmail.com">barberianera@gmail.com</a></p>
+      </div>
+      <div><h3>Contact</h3><p><a href="mailto:barberianera@gmail.com">Envoyer un email</a></p><p><a href="#booking">Demander un rendez-vous</a></p></div>
+      <div><h3>Horaires</h3><p>Lundi – Samedi : 09:00–19:00</p><p>Dimanche : fermé</p><p class="small">Heure de Tunisie</p></div>
+      <div><h3>Informations</h3><p>Tarifs en TND</p><p>Sur place & à domicile sur demande</p><a class="footer__top" href="#top">Retour en haut ↑</a></div>
+    </div>
+    <div class="footer__bottom">© <span id="year"></span> Barberia Nera. Tous droits réservés.</div>
+  </footer>
+</body>
+</html>
