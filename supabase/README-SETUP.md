@@ -55,3 +55,15 @@ The schema includes `reminder_sent_at` for a server-side scheduled reminder job.
 
 ## Current implementation status
 This branch adds the account page, Supabase browser authentication integration, RLS-protected schema and setup guide. Login is not live until you create the Supabase project, run the SQL, configure the public browser URL/key, email settings and Google OAuth. Existing Google Sheets bookings are not yet synchronized.
+
+## 10. Deploy the appointment reminder function
+The repository includes `supabase/functions/send-appointment-reminders/index.ts`. Deploy it from a local terminal with the Supabase CLI after linking your project:
+
+```sh
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase secrets set SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY RESEND_API_KEY=YOUR_RESEND_API_KEY REMINDER_CRON_SECRET=CHOOSE_A_LONG_RANDOM_SECRET REMINDER_FROM_EMAIL="Barberia Nera <reminders@YOUR_VERIFIED_DOMAIN>"
+supabase functions deploy send-appointment-reminders
+```
+
+Schedule an hourly POST request to the deployed function URL `https://YOUR_PROJECT_REF.supabase.co/functions/v1/send-appointment-reminders`, with header `x-cron-secret: YOUR_REMINDER_CRON_SECRET`. Use Supabase Cron or another trusted scheduler. Keep the cron secret in the scheduler's secret store, not in GitHub. Resend requires a verified sending domain/address; its own plan and sending limits apply. Test with a confirmed appointment before enabling the schedule.
