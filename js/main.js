@@ -1,11 +1,35 @@
 (() => {
   "use strict";
+
   const cfg = window.BARBERIA_CONFIG;
-  const $ = (s, root = document) => root.querySelector(s);
+  const $ = (selector, root = document) => root.querySelector(selector);
   const money = value => `${new Intl.NumberFormat(cfg.locale, { maximumFractionDigits: 3 }).format(value)} ${cfg.currency}`;
+
   const tunisianDateString = () => new Intl.DateTimeFormat("en-CA", {
     timeZone: cfg.timeZone, year: "numeric", month: "2-digit", day: "2-digit"
   }).format(new Date());
+
+  function jsonp(params) {
+    return new Promise((resolve, reject) => {
+      const callbackName = "barberiaJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+      const script = document.createElement("script");
+      const query = new URLSearchParams({ ...params, callback: callbackName, _: String(Date.now()) });
+      const timeout = window.setTimeout(() => finish(new Error("Le serveur de réservation ne répond pas. Réessayez.")), 12000);
+
+      function finish(error, data) {
+        window.clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+        if (error) reject(error);
+        else resolve(data);
+      }
+
+      window[callbackName] = data => finish(null, data);
+      script.onerror = () => finish(new Error("Impossible de contacter le calendrier Google. Vérifiez le déploiement Apps Script."));
+      script.src = `${cfg.apiUrl}?${query.toString()}`;
+      document.head.appendChild(script);
+    });
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
     $("#year").textContent = new Date().getFullYear();
@@ -21,7 +45,6 @@
       burger.setAttribute("aria-expanded", "false");
     }));
 
-    // Services
     const servicesGrid = $("#servicesGrid");
     const serviceSelect = $("#service");
     cfg.services.forEach(service => {
@@ -34,9 +57,11 @@
       card.querySelector("button").addEventListener("click", () => {
         serviceSelect.value = service.id;
         updateTotal();
+        loadSlots();
         $("#booking").scrollIntoView({ behavior: "smooth" });
       });
       servicesGrid.appendChild(card);
+
       const option = document.createElement("option");
       option.value = service.id;
       option.textContent = `${service.name} · ${service.duration} min · ${money(service.price)}`;
@@ -47,32 +72,39 @@
     const timeSelect = $("#bookingTime");
     const homeToggle = $("#bookingHome");
     const homeService = $("#homeService");
+    const form = $("#bookingForm");
+    const submit = $("#submitBooking");
     dateInput.min = tunisianDateString();
 
     function selectedService() {
-      return cfg.services.find(s => s.id === serviceSelect.value);
+      return cfg.services.find(service => service.id === serviceSelect.value);
     }
-    function setHomeService(value) {
-      homeToggle.checked = value;
-      homeService.checked = value;
-      updateTotal();
-      loadSlots();
-    }
+
     function updateTotal() {
       const service = selectedService();
       $("#estimatedTotal").textContent = service
         ? money(service.price + (homeToggle.checked ? cfg.homeServiceFee : 0))
         : "— TND";
     }
-    serviceSelect.addEventListener("change", () => { updateTotal(); loadSlots(); });
-    homeToggle.addEventListener("change", () => setHomeService(homeToggle.checked));
-    homeService.addEventListener("change", () => setHomeService(homeService.checked));
+
+    function showMessage(message, type) {
+      const element = $("#bookingMessage");
+      element.textContent = message;
+      element.className = `form-message ${type || ""}`;
+    }
+
+    function syncHomeToggle(value) {
+      homeToggle.checked = value;
+      homeService.checked = value;
+      updateTotal();
+    }
 
     async function loadSlots() {
       timeSelect.innerHTML = "";
       timeSelect.disabled = true;
       const date = dateInput.value;
       const service = selectedService();
+
       if (!date || !service) {
         timeSelect.add(new Option("Choisissez une prestation et une date", ""));
         return;
@@ -81,120 +113,133 @@
         timeSelect.add(new Option("Cette date est passée", ""));
         return;
       }
-      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-        timeSelect.add(new Option("Backend à configurer — voir README", ""));
-        return;
-      }
+
       timeSelect.add(new Option("Chargement des disponibilités…", ""));
+      showMessage("", "");
+
       try {
-        const url = `${cfg.supabaseUrl.replace(/\/$/, "")}/functions/v1/create-booking?date=${encodeURIComponent(date)}`;
-        const response = await fetch(url, { headers: { apikey: cfg.supabaseAnonKey, Authorization: `Bearer ${cfg.supabaseAnonKey}` } });
-        if (!response.ok) throw new Error("Impossible de charger les disponibilités.");
-        const data = await response.json();
-        const busyIntervals = (data.bookings || []).map(item => ({
-          start: Number(item.startMinutes),
-          end: Number(item.endMinutes)
-        }));
+        const result = await jsonp({
+          action: "availability",
+          date,
+          service: service.name
+        });
+        if (result.error) throw new Error(result.error);
+
         timeSelect.innerHTML = "";
         timeSelect.add(new Option("Choisissez une heure", ""));
-        const [startH, startM] = cfg.openingHours.start.split(":").map(Number);
-        const [endH, endM] = cfg.openingHours.end.split(":").map(Number);
-        const start = startH * 60 + startM, end = endH * 60 + endM;
-        const interval = cfg.slotIntervalMinutes || 30;
-        const nowParts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: cfg.timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-        }).formatToParts(new Date());
-        const nowMinutes = Number(nowParts.find(p => p.type === "hour").value) * 60 +
-          Number(nowParts.find(p => p.type === "minute").value);
-        const today = date === tunisianDateString();
-        const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
-        if (cfg.openingHours.closedWeekdays.includes(weekday)) {
-          timeSelect.innerHTML = "";
-          timeSelect.add(new Option("Fermé ce jour-là", ""));
-          return;
+        const slots = result.availableSlots || [];
+
+        slots.forEach(slot => {
+          timeSelect.add(new Option(`${slot.start} – ${slot.end}`, slot.start));
+        });
+
+        if (!slots.length) {
+          timeSelect.add(new Option("Aucun créneau disponible", ""));
         }
-        let count = 0;
-        for (let m = start; m + service.duration <= end; m += interval) {
-          const hh = String(Math.floor(m / 60)).padStart(2, "0");
-          const mm = String(m % 60).padStart(2, "0");
-          const slot = `${hh}:${mm}`;
-          if (today && m <= nowMinutes) continue;
-          const overlaps = busyIntervals.some(item => m < item.end && (m + service.duration) > item.start);
-          if (overlaps) continue;
-          timeSelect.add(new Option(slot, slot));
-          count++;
-        }
-        if (!count) timeSelect.add(new Option("Aucun créneau disponible", ""));
         timeSelect.disabled = false;
-      } catch (err) {
+      } catch (error) {
         timeSelect.innerHTML = "";
         timeSelect.add(new Option("Erreur de disponibilité — réessayez", ""));
-        showMessage(err.message, "error");
+        showMessage(error.message, "error");
       }
     }
+
+    serviceSelect.addEventListener("change", () => {
+      updateTotal();
+      loadSlots();
+    });
     dateInput.addEventListener("change", loadSlots);
+    homeToggle.addEventListener("change", () => syncHomeToggle(homeToggle.checked));
+    homeService.addEventListener("change", () => syncHomeToggle(homeService.checked));
 
-    function showMessage(message, type) {
-      const el = $("#bookingMessage");
-      el.textContent = message;
-      el.className = `form-message ${type || ""}`;
+    async function waitUntilSlotIsBlocked(date, serviceName, startTime) {
+      // Apps Script ContentService is cross-origin. POST is sent as a simple
+      // text/plain request; a JSONP read confirms that the slot was recorded.
+      for (let attempt = 0; attempt < 8; attempt++) {
+        await new Promise(resolve => window.setTimeout(resolve, 1000));
+        const result = await jsonp({
+          action: "availability",
+          date,
+          service: serviceName
+        });
+        if (result.error) throw new Error(result.error);
+        const stillAvailable = (result.availableSlots || []).some(slot => slot.start === startTime);
+        if (!stillAvailable) return true;
+      }
+      return false;
     }
 
-    $("#bookingForm").addEventListener("submit", async event => {
+    form.addEventListener("submit", async event => {
       event.preventDefault();
-      const form = event.currentTarget;
       if (!form.reportValidity()) return;
-      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
-        showMessage("Le formulaire n’est pas encore connecté au backend. Suivez les étapes du README avant d’accepter des réservations.", "error");
-        return;
-      }
+
       const service = selectedService();
       const formData = new FormData(form);
-      const payload = {
-        service_id: service.id,
-        service_name: service.name,
-        duration_minutes: service.duration,
-        price_tnd: service.price + (homeToggle.checked ? cfg.homeServiceFee : 0),
-        date: formData.get("date"),
-        time: formData.get("time"),
-        name: formData.get("name").trim(),
-        email: formData.get("email").trim(),
-        phone: formData.get("phone").trim(),
-        home_service: homeToggle.checked,
-        address: formData.get("address").trim(),
-        notes: formData.get("notes").trim()
-      };
-      const submit = $("#submitBooking");
+      const date = String(formData.get("date") || "");
+      const startTime = String(formData.get("time") || "");
+
+      if (!service || !date || !startTime) {
+        showMessage("Choisissez une prestation, une date et une heure.", "error");
+        return;
+      }
+
       submit.disabled = true;
-      submit.textContent = "Envoi en cours…";
+      submit.textContent = "Vérification du créneau…";
       showMessage("", "");
+
       try {
-        const response = await fetch(`${cfg.supabaseUrl.replace(/\/$/, "")}/functions/v1/create-booking`, {
+        // Check once more immediately before attempting to reserve.
+        const latest = await jsonp({
+          action: "availability",
+          date,
+          service: service.name
+        });
+        const stillFree = (latest.availableSlots || []).some(slot => slot.start === startTime);
+        if (!stillFree) {
+          await loadSlots();
+          throw new Error("Ce créneau vient d’être pris. Choisissez une autre heure.");
+        }
+
+        const payload = {
+          action: "book",
+          date,
+          startTime,
+          service: service.name,
+          customerName: String(formData.get("name") || "").trim(),
+          phone: String(formData.get("phone") || "").trim(),
+          email: String(formData.get("email") || "").trim()
+        };
+
+        submit.textContent = "Envoi de la réservation…";
+        await fetch(cfg.apiUrl, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: cfg.supabaseAnonKey,
-            Authorization: `Bearer ${cfg.supabaseAnonKey}`
-          },
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify(payload)
         });
-        const result = await response.json().catch(() => ({}));
-        if (response.status === 409) throw new Error("Ce créneau vient d’être réservé. Choisissez une autre heure.");
-        if (!response.ok) throw new Error(result.error || "L’envoi a échoué. Réessayez ou contactez-nous par email.");
-        showMessage("Demande envoyée ! Nous vous contacterons pour confirmer le rendez-vous.", "success");
+
+        submit.textContent = "Confirmation…";
+        const saved = await waitUntilSlotIsBlocked(date, service.name, startTime);
+        if (!saved) {
+          throw new Error("Nous n’avons pas pu vérifier l’enregistrement. Vérifiez votre feuille Google avant de réessayer afin d’éviter un doublon.");
+        }
+
+        showMessage("Votre rendez-vous est enregistré. Merci !", "success");
         form.reset();
         dateInput.min = tunisianDateString();
         timeSelect.innerHTML = "";
         timeSelect.add(new Option("Choisissez d’abord une date", ""));
         timeSelect.disabled = true;
-        updateTotal();
-      } catch (err) {
-        showMessage(err.message, "error");
+        syncHomeToggle(false);
+      } catch (error) {
+        showMessage(error.message || "La réservation n’a pas pu être vérifiée. Veuillez réessayer.", "error");
+        await loadSlots();
       } finally {
         submit.disabled = false;
-        submit.textContent = "Envoyer la demande";
+        submit.textContent = "Réserver mon rendez-vous";
       }
     });
+
     updateTotal();
   });
 })();
