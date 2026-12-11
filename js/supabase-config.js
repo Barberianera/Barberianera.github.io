@@ -4,6 +4,6 @@
  * NEVER place service_role, database password, Resend API key, or any secret here.
  */
 window.BARBERIA_SUPABASE = {
-  url: "YOUR_SUPABASE_PROJECT_URL",
-  anonKey: "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY"
+  url: "https://hvqpvrwamwdxfosmzgsn.supabase.co",
+  anonKey: "sb_publishable_K0BB23M8wr9JtQgGZtALSg_opGYtbPT"
 };
