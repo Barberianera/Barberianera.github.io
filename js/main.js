@@ -72,7 +72,65 @@
     const timeSelect = $("#bookingTime");
     const form = $("#bookingForm");
     const submit = $("#submitBooking");
+    const slotsContainer = $("#bookingSlots");
+    const calendarDays = $("#calendarDays");
+    const calendarMonth = $("#calendarMonth");
+    const calendarPrev = $("#calendarPrev");
+    const calendarNext = $("#calendarNext");
+    let calendarCursor = new Date(tunisianDateString() + "T12:00:00");
+    let selectedDate = "";
     dateInput.min = tunisianDateString();
+
+    function localDateString(date) {
+      return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    }
+
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      calendarMonth.textContent = new Intl.DateTimeFormat("fr-TN", { month: "long", year: "numeric" }).format(calendarCursor);
+      calendarDays.innerHTML = "";
+      const firstDay = new Date(year, month, 1).getDay();
+      const offset = (firstDay + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = tunisianDateString();
+      calendarPrev.disabled = year === Number(today.slice(0, 4)) && month === Number(today.slice(5, 7)) - 1;
+
+      for (let i = 0; i < offset; i++) {
+        const blank = document.createElement("span");
+        blank.className = "calendar-blank";
+        calendarDays.appendChild(blank);
+      }
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = localDateString(new Date(year, month, day, 12));
+        const weekday = new Date(year, month, day, 12).getDay();
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "calendar-day";
+        button.textContent = String(day);
+        button.disabled = date < today || weekday === 0;
+        if (date === selectedDate) button.classList.add("selected");
+        if (date === today) button.classList.add("today");
+        button.setAttribute("aria-label", date + (weekday === 0 ? ", fermé" : ""));
+        button.addEventListener("click", () => {
+          selectedDate = date;
+          dateInput.value = date;
+          renderCalendar();
+          loadSlots();
+        });
+        calendarDays.appendChild(button);
+      }
+    }
+
+    calendarPrev.addEventListener("click", () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1, 12);
+      renderCalendar();
+    });
+    calendarNext.addEventListener("click", () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1, 12);
+      renderCalendar();
+    });
+    renderCalendar();
 
     function selectedService() {
       return cfg.services.find(service => service.id === serviceSelect.value);
@@ -92,48 +150,75 @@
     async function loadSlots() {
       timeSelect.innerHTML = "";
       timeSelect.disabled = true;
+      slotsContainer.innerHTML = "";
       const date = dateInput.value;
       const service = selectedService();
 
       if (!date || !service) {
-        timeSelect.add(new Option("Choisissez une prestation et une date", ""));
+        slotsContainer.innerHTML = '<p class="slots-placeholder">Choisissez une prestation et une date.</p>';
         return;
       }
       if (date < tunisianDateString()) {
-        timeSelect.add(new Option("Cette date est passée", ""));
+        slotsContainer.innerHTML = '<p class="slots-placeholder">Cette date est passée.</p>';
         return;
       }
 
-      timeSelect.add(new Option("Chargement des disponibilités…", ""));
+      slotsContainer.innerHTML = '<p class="slots-placeholder">Chargement des disponibilités…</p>';
       showMessage("", "");
 
       try {
-        const result = await jsonp({
-          action: "availability",
-          date,
-          service: service.name
-        });
+        const result = await jsonp({ action: "availability", date, service: service.name });
         if (result.error) throw new Error(result.error);
 
-        timeSelect.innerHTML = "";
-        timeSelect.add(new Option("Choisissez une heure", ""));
-        const slots = result.availableSlots || [];
+        const available = new Set((result.availableSlots || []).map(slot => slot.start));
+        const [year, month, day] = date.split("-").map(Number);
+        const weekday = new Date(year, month - 1, day, 12).getDay();
+        const slots = [];
+        const [openHour, openMinute] = cfg.openingHours.start.split(":").map(Number);
+        const [closeHour, closeMinute] = cfg.openingHours.end.split(":").map(Number);
+        const latestStart = closeHour * 60 + closeMinute - service.duration - 10;
 
-        slots.forEach(slot => {
-          timeSelect.add(new Option(`${slot.start} – ${slot.end}`, slot.start));
-        });
-
-        if (!slots.length) {
-          timeSelect.add(new Option("Aucun créneau disponible", ""));
+        for (let minute = openHour * 60 + openMinute; minute <= latestStart; minute += cfg.slotIntervalMinutes) {
+          slots.push(String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0"));
         }
-        timeSelect.disabled = false;
+
+        slotsContainer.innerHTML = "";
+        if (weekday === 0 || !slots.length) {
+          slotsContainer.innerHTML = '<p class="slots-placeholder">Aucun créneau ce jour-là.</p>';
+          return;
+        }
+
+        slots.forEach(startTime => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "time-slot";
+          button.textContent = startTime;
+          const free = available.has(startTime);
+          button.disabled = !free;
+          button.classList.add(free ? "is-available" : "is-unavailable");
+          button.setAttribute("aria-label", startTime + (free ? ", disponible" : ", indisponible"));
+          if (free) {
+            button.addEventListener("click", () => {
+              timeSelect.innerHTML = "";
+              timeSelect.add(new Option(startTime, startTime, true, true));
+              timeSelect.disabled = false;
+              slotsContainer.querySelectorAll(".time-slot").forEach(item => item.classList.remove("chosen"));
+              button.classList.add("chosen");
+            });
+          }
+          slotsContainer.appendChild(button);
+        });
+        if (!available.size) {
+          const note = document.createElement("p");
+          note.className = "slots-placeholder";
+          note.textContent = "Tous les créneaux sont réservés pour cette date.";
+          slotsContainer.appendChild(note);
+        }
       } catch (error) {
-        timeSelect.innerHTML = "";
-        timeSelect.add(new Option("Erreur de disponibilité — réessayez", ""));
+        slotsContainer.innerHTML = '<p class="slots-placeholder">Impossible de charger les créneaux.</p>';
         showMessage(error.message, "error");
       }
     }
-
     serviceSelect.addEventListener("change", () => {
       updateTotal();
       loadSlots();
@@ -217,6 +302,10 @@
         timeSelect.innerHTML = "";
         timeSelect.add(new Option("Choisissez d’abord une date", ""));
         timeSelect.disabled = true;
+        selectedDate = "";
+        calendarCursor = new Date(tunisianDateString() + "T12:00:00");
+        renderCalendar();
+        slotsContainer.innerHTML = '<p class="slots-placeholder">Choisissez une date.</p>';
       } catch (error) {
         showMessage(error.message || "La réservation n’a pas pu être vérifiée. Veuillez réessayer.", "error");
         await loadSlots();
