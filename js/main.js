@@ -70,8 +70,6 @@
 
     const dateInput = $("#bookingDate");
     const timeSelect = $("#bookingTime");
-    const homeToggle = $("#bookingHome");
-    const homeService = $("#homeService");
     const form = $("#bookingForm");
     const submit = $("#submitBooking");
     dateInput.min = tunisianDateString();
@@ -82,21 +80,13 @@
 
     function updateTotal() {
       const service = selectedService();
-      $("#estimatedTotal").textContent = service
-        ? money(service.price + (homeToggle.checked ? cfg.homeServiceFee : 0))
-        : "— TND";
+      $("#estimatedTotal").textContent = service ? money(service.price) : "— TND";
     }
 
     function showMessage(message, type) {
       const element = $("#bookingMessage");
       element.textContent = message;
       element.className = `form-message ${type || ""}`;
-    }
-
-    function syncHomeToggle(value) {
-      homeToggle.checked = value;
-      homeService.checked = value;
-      updateTotal();
     }
 
     async function loadSlots() {
@@ -149,8 +139,6 @@
       loadSlots();
     });
     dateInput.addEventListener("change", loadSlots);
-    homeToggle.addEventListener("change", () => syncHomeToggle(homeToggle.checked));
-    homeService.addEventListener("change", () => syncHomeToggle(homeService.checked));
 
     async function waitUntilSlotIsBlocked(date, serviceName, startTime) {
       // Apps Script ContentService is cross-origin. POST is sent as a simple
@@ -230,7 +218,6 @@
         timeSelect.innerHTML = "";
         timeSelect.add(new Option("Choisissez d’abord une date", ""));
         timeSelect.disabled = true;
-        syncHomeToggle(false);
       } catch (error) {
         showMessage(error.message || "La réservation n’a pas pu être vérifiée. Veuillez réessayer.", "error");
         await loadSlots();
