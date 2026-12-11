@@ -140,19 +140,14 @@
     });
     dateInput.addEventListener("change", loadSlots);
 
-    async function waitUntilSlotIsBlocked(date, serviceName, startTime) {
+    async function waitUntilBookingSaved(bookingId) {
       // Apps Script ContentService is cross-origin. POST is sent as a simple
       // text/plain request; a JSONP read confirms that the slot was recorded.
       for (let attempt = 0; attempt < 8; attempt++) {
         await new Promise(resolve => window.setTimeout(resolve, 1000));
-        const result = await jsonp({
-          action: "availability",
-          date,
-          service: serviceName
-        });
+        const result = await jsonp({ action: "bookingStatus", bookingId });
         if (result.error) throw new Error(result.error);
-        const stillAvailable = (result.availableSlots || []).some(slot => slot.start === startTime);
-        if (!stillAvailable) return true;
+        if (result.saved === true) return true;
       }
       return false;
     }
@@ -188,8 +183,12 @@
           throw new Error("Ce créneau vient d’être pris. Choisissez une autre heure.");
         }
 
+        const bookingId = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "bn-" + Date.now() + "-" + Math.floor(Math.random() * 1000000000);
         const payload = {
           action: "book",
+          bookingId,
           date,
           startTime,
           service: service.name,
@@ -207,9 +206,9 @@
         });
 
         submit.textContent = "Confirmation…";
-        const saved = await waitUntilSlotIsBlocked(date, service.name, startTime);
+        const saved = await waitUntilBookingSaved(bookingId);
         if (!saved) {
-          throw new Error("Nous n’avons pas pu vérifier l’enregistrement. Vérifiez votre feuille Google avant de réessayer afin d’éviter un doublon.");
+          throw new Error("Nous n’avons pas pu vérifier cette réservation. Ne la soumettez pas à nouveau avant d’avoir vérifié votre feuille Google.");
         }
 
         showMessage("Votre rendez-vous est enregistré. Merci !", "success");
