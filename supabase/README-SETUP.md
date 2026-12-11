@@ -1,0 +1,57 @@
+# Barberia Nera — Supabase setup
+
+## 1. Create the cloud project
+1. Go to https://supabase.com/dashboard and sign in.
+2. Choose **New project**. Name it `barberia-nera`.
+3. Choose a strong database password; save it privately. Never commit it or send it in chat.
+4. Choose a European region if available and convenient for Tunisia. Wait for provisioning.
+
+## 2. Create the database
+1. Supabase → **SQL Editor** → **New query**.
+2. Open `supabase/schema.sql` in this repository and copy all SQL into the editor.
+3. Click **Run**. Check Table Editor for profiles, appointments, appointment_change_requests, loyalty_ledger and rewards.
+4. Keep Row Level Security enabled. Do not add public read policies to customer tables.
+
+## 3. Connect the website
+1. Supabase → **Project Settings → API** (or **API Keys**).
+2. Copy the Project URL and the publishable/anon public key.
+3. In GitHub, edit `js/supabase-config.js` on branch `feature/customer-accounts-supabase`; replace the two placeholders.
+4. Never use the `service_role`/secret key in this file. Never publish database passwords, Resend keys or cron secrets.
+
+## 4. Email verification and password recovery
+1. Supabase → **Authentication → URL Configuration**.
+2. Set Site URL to `https://barberianera.github.io`.
+3. Add Redirect URL `https://barberianera.github.io/account.html`.
+4. Review **Authentication → Email** templates. The default sender has testing restrictions; for reliable customer delivery configure a custom SMTP sender (provider limits/pricing apply).
+
+## 5. Google sign-in
+1. Open https://console.cloud.google.com/ and create/select a Google Cloud project.
+2. Configure the OAuth consent screen, then create an OAuth Client ID of type **Web application**.
+3. In Supabase → **Authentication → Providers → Google**, copy the callback URL shown there.
+4. Add that callback URL as an **Authorized redirect URI** in Google Cloud.
+5. Paste the Google Client ID and Client Secret into the Supabase Google provider settings and enable it. Do not commit the client secret to GitHub.
+6. Add `https://barberianera.github.io` as an authorized JavaScript origin if Google requests it.
+
+## 6. Publish
+The account page will be `https://barberianera.github.io/account.html` after the feature branch is merged into `main`. Verify the feature branch first.
+
+## 7. Booking integration is a separate required step
+The current booking form uses the existing Google Apps Script / Google Sheets workflow. This account dashboard reads the private Supabase `appointments` table. They are intentionally not joined by exposing the spreadsheet to browsers.
+
+Before real appointments appear in customer dashboards, update the trusted booking backend to:
+- Require and validate the signed-in customer's Supabase access token server-side.
+- Derive the customer UUID from the verified token; never trust a customer_id sent by the browser.
+- Insert the appointment with that verified UUID.
+- Keep availability checks and double-booking prevention on the trusted backend.
+- Import legacy bookings only after safely matching them to verified accounts.
+
+Never commit customer names, emails, phone numbers, booking exports or Google Sheet contents. If Apps Script needs a secret, use Script Properties or a private backend secret store, not public source code.
+
+## 8. Loyalty and change requests
+Customers can read their own ledger and submit cancellation/rescheduling requests. They cannot award themselves points, change appointment status or directly edit bookings. A trusted admin process must review requests and award points.
+
+## 9. Appointment email reminders
+The schema includes `reminder_sent_at` for a server-side scheduled reminder job. Activate this only after booking sync and email delivery are configured. Use a Supabase Edge Function/Cron or private backend with server-side secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `RESEND_API_KEY` (or another SMTP provider). Send reminders for confirmed appointments about 24 hours ahead, then set `reminder_sent_at`. Never send reminders from browser JavaScript.
+
+## Current implementation status
+This branch adds the account page, Supabase browser authentication integration, RLS-protected schema and setup guide. Login is not live until you create the Supabase project, run the SQL, configure the public browser URL/key, email settings and Google OAuth. Existing Google Sheets bookings are not yet synchronized.
