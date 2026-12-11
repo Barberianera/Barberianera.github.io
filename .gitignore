@@ -1,0 +1,21 @@
+# Never commit customer records or booking exports
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.ods
+*.sqlite
+*.db
+bookings/
+customer-data/
+customer-records/
+exports/
+backups/
+
+# Local environment and secret/config files
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+service-account*.json
