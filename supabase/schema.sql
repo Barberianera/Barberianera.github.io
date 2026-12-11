@@ -72,6 +72,4 @@ grant select on public.appointments to authenticated;
 grant select,insert on public.appointment_change_requests to authenticated;
 grant select on public.loyalty_ledger to authenticated;
 grant select on public.rewards to anon,authenticated;
-insert into public.rewards(title,description,points_cost)
-select 'Avantage fidélité','Une récompense à définir avec le salon.',100
-where not exists(select 1 from public.rewards where title='Avantage fidélité');
+-- Add real rewards only after the salon has defined its points and offers.
