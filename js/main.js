@@ -75,6 +75,7 @@
     const slotsContainer = $("#bookingSlots");
     const calendarDays = $("#calendarDays");
     const calendarMonth = $("#calendarMonth");
+    const calendarSelectedDate = $("#calendarSelectedDate");
     const calendarPrev = $("#calendarPrev");
     const calendarNext = $("#calendarNext");
     let calendarCursor = new Date(tunisianDateString() + "T12:00:00");
@@ -89,6 +90,9 @@
       const year = calendarCursor.getFullYear();
       const month = calendarCursor.getMonth();
       calendarMonth.textContent = new Intl.DateTimeFormat("fr-TN", { month: "long", year: "numeric" }).format(calendarCursor);
+      calendarSelectedDate.textContent = selectedDate
+        ? "Date sélectionnée : " + new Intl.DateTimeFormat("fr-TN", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Tunis" }).format(new Date(selectedDate + "T12:00:00"))
+        : "Sélectionnez un jour (jour / mois / année)";
       calendarDays.innerHTML = "";
       const firstDay = new Date(year, month, 1).getDay();
       const offset = (firstDay + 6) % 7;
@@ -303,6 +307,7 @@
         timeSelect.add(new Option("Choisissez d’abord une date", ""));
         timeSelect.disabled = true;
         selectedDate = "";
+        dateInput.value = "";
         calendarCursor = new Date(tunisianDateString() + "T12:00:00");
         renderCalendar();
         slotsContainer.innerHTML = '<p class="slots-placeholder">Choisissez une date.</p>';
