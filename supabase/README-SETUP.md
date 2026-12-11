@@ -47,6 +47,22 @@ Before real appointments appear in customer dashboards, update the trusted booki
 
 Never commit customer names, emails, phone numbers, booking exports or Google Sheet contents. If Apps Script needs a secret, use Script Properties or a private backend secret store, not public source code.
 
+## 7A. Optional account-linked bookings (Google Apps Script)
+
+The updated browser booking page sends the current Supabase access token only when a customer is signed in. Guest booking remains available. The Apps Script backend verifies any supplied token against Supabase Auth and takes the customer UUID only from the verified response; it never trusts a browser-supplied customer ID.
+
+1. Open the Apps Script project attached to the existing bookings spreadsheet.
+2. Replace the contents of `Code.gs` with the complete source in `apps-script/Code.gs` from this branch.
+3. In Apps Script, open **Project Settings → Script Properties** and add:
+   - `SUPABASE_PUBLISHABLE_KEY` = the project's public publishable key (the same public key used by the website).
+   - `SUPABASE_SERVICE_ROLE_KEY` = the project's service-role/secret key. This key is server-only: store it only in Script Properties. Never put it in source files, GitHub, or the browser.
+4. Save the script, then **Deploy → Manage deployments → Edit** the existing Web App deployment, select **New version**, and deploy. Keep the same Web App access setting currently used by the public booking page.
+5. Test a guest booking first. Then sign into a verified customer account on the website and test a second booking. Confirm both appear in the Google Sheet, and only the signed-in booking appears in that customer's Supabase dashboard.
+
+For signed-in bookings, the script writes the spreadsheet row and upserts the linked Supabase appointment. If the Supabase sync fails, it removes the just-added spreadsheet row and reports that the booking was not saved. Guest bookings are saved to Google Sheets only. This cross-service workflow is not a distributed database transaction; verify test bookings before announcing the feature.
+
+The public Apps Script source contains no customer records or secret keys. Script Properties are private to the Apps Script project. Do not paste the service-role key into chat.
+
 ## 8. Loyalty and change requests
 Customers can read their own ledger and submit cancellation/rescheduling requests. They cannot award themselves points, change appointment status or directly edit bookings. A trusted admin process must review requests and award points.
 
