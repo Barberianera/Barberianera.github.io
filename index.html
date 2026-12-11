@@ -85,12 +85,27 @@
             <label>Prestation
               <select id="service" name="service" required><option value="">Choisissez une prestation</option></select>
             </label>
-            <label>Date
-              <input id="bookingDate" name="date" type="date" required>
-            </label>
-            <label>Heure disponible
-              <select id="bookingTime" name="time" required disabled><option value="">Choisissez d’abord une date</option></select>
-            </label>
+            <div class="calendar-picker">
+              <div class="calendar-heading">
+                <span class="calendar-label">Choisir une date</span>
+                <div class="calendar-navigation">
+                  <button type="button" id="calendarPrev" aria-label="Mois précédent">‹</button>
+                  <strong id="calendarMonth"></strong>
+                  <button type="button" id="calendarNext" aria-label="Mois suivant">›</button>
+                </div>
+              </div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span>
+              </div>
+              <div class="calendar-days" id="calendarDays"></div>
+              <input id="bookingDate" name="date" type="hidden" required>
+              <p class="calendar-legend"><span class="legend-dot available"></span> Disponible <span class="legend-dot unavailable"></span> Fermé / passé</p>
+            </div>
+            <div class="time-picker">
+              <label for="bookingTime">Créneaux horaires</label>
+              <div id="bookingSlots" class="booking-slots"><p class="slots-placeholder">Choisissez une prestation et une date.</p></div>
+              <select id="bookingTime" name="time" required disabled class="visually-hidden-select"><option value="">Choisissez d’abord une date</option></select>
+            </div>
             <label>Nom complet
               <input name="name" type="text" autocomplete="name" maxlength="100" required>
             </label>
